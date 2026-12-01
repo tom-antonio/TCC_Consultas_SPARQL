@@ -10,27 +10,23 @@ const fs = require("fs");
 const [target, marker] = process.argv.slice(2);
 let source = fs.readFileSync(target, "utf8");
 const needle = '        await Telemetry.sendTelemetry(\n';
-const hookCall = 'const resetResponse = await fetch("http://backend:8000/api/reset-ontology", { method: "POST" });';
-if (source.includes(hookCall)) {
-  process.exit(0);
-}
-const hook = `        // ${marker}\n        const resetResponse = await fetch("http://backend:8000/api/reset-ontology", { method: "POST" });\n        if (!resetResponse.ok) {\n          throw new Error(\`Falha ao resetar a ontologia: HTTP \${resetResponse.status}\`);\n        }\n\n`;
 const markerLine = `        // ${marker}\n`;
-const existingHookIndex = source.indexOf(markerLine);
-if (existingHookIndex >= 0) {
-  const telemetryIndex = source.indexOf(needle, existingHookIndex);
+const hookCall = 'const resetResponse = await fetch("http://backend:8000/api/reset-ontology", { method: "POST" });';
+const markerIndex = source.indexOf(markerLine);
+const hookIndex = source.indexOf(hookCall);
+
+if (markerIndex >= 0 || hookIndex >= 0) {
+  const hookStart = markerIndex >= 0
+    ? markerIndex
+    : source.lastIndexOf("\n", hookIndex) + 1;
+  const telemetryIndex = source.indexOf(needle, Math.max(hookIndex, markerIndex));
   if (telemetryIndex < 0) {
-    throw new Error("Não foi possível localizar o ponto de criação de New Thread.");
+    throw new Error("Não foi possível localizar o fim do hook de reset.");
   }
-  source = source.slice(0, existingHookIndex) + hook + source.slice(telemetryIndex);
-} else {
-  if (!source.includes(needle)) {
-    throw new Error("Não foi possível localizar o ponto de criação de New Thread.");
-  }
-  source = source.replace(needle, hook + needle);
+  source = source.slice(0, hookStart) + source.slice(telemetryIndex);
+  fs.writeFileSync(target, source);
+  console.log("[startup] New-thread reset hook removed.");
 }
-fs.writeFileSync(target, source);
-console.log("[startup] New-thread reset hook installed.");
 NODE
 else
   echo "[startup] Não foi encontrado o endpoint de criação de threads: $TARGET" >&2

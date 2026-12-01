@@ -10,13 +10,11 @@ import json
 import threading
 from pathlib import Path
 from typing import Any, Optional
-from SPARQLWrapper import SPARQLWrapper, POST
 
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
 from llm_pipeline import LLMPipeline
 from pdf import PDFIngestionPipeline
-from config import FUSEKI_QUERY_URL, FUSEKI_ADMIN_PASSWORD, FUSEKI_USER
 
 app = FastAPI(
     title="API de Gestão Semântica de Horários - IFG",
@@ -48,7 +46,6 @@ ingestion_status = {
     "elapsed_seconds": 0,
     "estimated_remaining_seconds": None,
 }
-ingestion_generation = 0
 
 
 def update_ingestion_progress(progress_percent: int, stage: str) -> None:
@@ -68,24 +65,6 @@ def update_ingestion_progress(progress_percent: int, stage: str) -> None:
         elapsed_seconds=elapsed,
         estimated_remaining_seconds=estimated_remaining,
     )
-
-
-def reset_aula_instances() -> None:
-    sparql = SPARQLWrapper(FUSEKI_QUERY_URL.rstrip("/") + "/update")
-    if FUSEKI_ADMIN_PASSWORD:
-        sparql.setCredentials(FUSEKI_USER, FUSEKI_ADMIN_PASSWORD)
-    sparql.setMethod(POST)
-    sparql.setQuery("""
-PREFIX : <http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#>
-DELETE {
-  ?aula ?propriedade ?valor .
-}
-WHERE {
-  ?aula a :Aula ;
-        ?propriedade ?valor .
-}
-""")
-    sparql.query()
 
 
 def load_ingestion_state() -> set:
@@ -126,7 +105,6 @@ def watch_anythingllm_uploads() -> None:
 
     while True:
         try:
-            generation_at_start = ingestion_generation
             ingested_ids.update(load_ingestion_state())
 
             if ingestion_status["last_status"] == "processing":
@@ -173,11 +151,6 @@ def watch_anythingllm_uploads() -> None:
                             page_content,
                             status_callback=update_ingestion_progress,
                         )
-                        if generation_at_start != ingestion_generation:
-                            reset_aula_instances()
-                            ingested_ids.add(upload_id)
-                            save_ingestion_state(ingested_ids)
-                            continue
                         if success:
                             ingested_ids.add(upload_id)
                             save_ingestion_state(ingested_ids)
@@ -199,8 +172,6 @@ def watch_anythingllm_uploads() -> None:
                                 last_error="Falha ao gravar as triplas no Fuseki.",
                             )
                     except Exception as error:
-                        if generation_at_start != ingestion_generation:
-                            continue
                         ingestion_status.update(
                             last_upload=metadata_path.name,
                             last_status="error",
@@ -300,33 +271,8 @@ def format_ingestion_progress() -> str:
 
 @app.post("/api/reset-ontology")
 def reset_ontology():
-    """Remove todas as instâncias de Aula ao criar uma nova thread."""
-    try:
-        global ingestion_generation
-        if ANYTHINGLLM_UPLOADS_DIR.exists():
-            ingested_ids = {
-                path.stem
-                for path in ANYTHINGLLM_UPLOADS_DIR.glob("*.json")
-            }
-            save_ingestion_state(ingested_ids)
-        ingestion_generation += 1
-        reset_aula_instances()
-        ingestion_status.update(
-            last_upload=None,
-            last_status="waiting",
-            last_error=None,
-            progress_percent=0,
-            stage="Aguardando upload",
-            started_at=None,
-            elapsed_seconds=0,
-            estimated_remaining_seconds=None,
-        )
-        return {"message": "Instâncias de Aula removidas.", "instancias_aula": 0}
-    except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Falha ao resetar a ontologia: {str(error)}",
-        ) from error
+    """Mantém as instâncias de Aula persistentes para compatibilidade com hooks antigos."""
+    return {"message": "Instâncias de Aula preservadas; reset desativado."}
 
 @app.post("/api/chat")
 async def process_question(request: QueryRequest):

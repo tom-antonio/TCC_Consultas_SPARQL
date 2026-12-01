@@ -1451,9 +1451,7 @@ WHERE {
                 )
                 if aula_count == 0:
                     result_log["final_answer"] = (
-                        "Ainda não há dados de aulas nesta conversa. "
-                        "Envie o PDF do horário pelo botão de anexar arquivo do chat "
-                        "para que eu possa responder a perguntas sobre as aulas."
+                        "Não foram encontradas instâncias de aulas na ontologia do Fuseki."
                     )
                     if verbose:
                         print(f"\n[4] Resposta Final do Agente:\n{result_log['final_answer']}\n")
