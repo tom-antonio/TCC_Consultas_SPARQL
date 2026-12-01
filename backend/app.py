@@ -126,6 +126,9 @@ def watch_anythingllm_uploads() -> None:
 
     while True:
         try:
+            generation_at_start = ingestion_generation
+            ingested_ids.update(load_ingestion_state())
+
             if ingestion_status["last_status"] == "processing":
                 started_at = ingestion_status["started_at"]
                 if started_at is not None and time.time() - started_at > 300:
@@ -144,7 +147,6 @@ def watch_anythingllm_uploads() -> None:
                         continue
 
                     try:
-                        generation_at_start = ingestion_generation
                         metadata = json.loads(
                             metadata_path.read_text(encoding="utf-8")
                         )
@@ -167,13 +169,14 @@ def watch_anythingllm_uploads() -> None:
                             started_at=time.time(),
                         )
                         update_ingestion_progress(5, "Texto do PDF recebido")
-                        generation_at_start = ingestion_generation
                         success = ingestion_pipeline.process_text(
                             page_content,
                             status_callback=update_ingestion_progress,
                         )
                         if generation_at_start != ingestion_generation:
                             reset_aula_instances()
+                            ingested_ids.add(upload_id)
+                            save_ingestion_state(ingested_ids)
                             continue
                         if success:
                             ingested_ids.add(upload_id)
@@ -300,14 +303,14 @@ def reset_ontology():
     """Remove todas as instâncias de Aula ao criar uma nova thread."""
     try:
         global ingestion_generation
-        ingestion_generation += 1
-        reset_aula_instances()
         if ANYTHINGLLM_UPLOADS_DIR.exists():
             ingested_ids = {
                 path.stem
                 for path in ANYTHINGLLM_UPLOADS_DIR.glob("*.json")
             }
             save_ingestion_state(ingested_ids)
+        ingestion_generation += 1
+        reset_aula_instances()
         ingestion_status.update(
             last_upload=None,
             last_status="waiting",

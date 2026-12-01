@@ -24,6 +24,42 @@ class LLMPipeline:
         normalized = "".join(char for char in normalized if not unicodedata.combining(char))
         return " ".join(normalized.split())
 
+    def _is_tads_course_question(self, normalized_question: str) -> bool:
+        if re.search(r"\b(?:tads|ads)\b", normalized_question):
+            return True
+        return all(
+            term in normalized_question
+            for term in ("tecnologia", "analise", "desenvolvimento", "sistema")
+        )
+
+    def _extract_period_number(self, normalized_question: str) -> str | None:
+        period_match = re.search(
+            r"\b([1-6])(?:\s*[oaº°])?\s*periodo\b",
+            normalized_question,
+        )
+        if period_match:
+            return period_match.group(1)
+        for ordinal_name, number in {
+            "primeiro": "1",
+            "segundo": "2",
+            "terceiro": "3",
+            "quarto": "4",
+            "quinto": "5",
+            "sexto": "6",
+        }.items():
+            if ordinal_name in normalized_question and "periodo" in normalized_question:
+                return number
+        return None
+
+    def _query_uses_aula_data(self, sparql_query: str) -> bool:
+        return bool(
+            re.search(
+                r"\baula\b|:(?:ocorreNoDia|ocorreEmHorario|ministraEm|pertenceATurma)\b",
+                sparql_query,
+                re.IGNORECASE,
+            )
+        )
+
     def _build_deterministic_query(self, user_question: str) -> str | None:
         """Resolve filtros comuns sem depender da LLM para evitar consultas amplas."""
         normalized = self._normalize_question(user_question)
@@ -33,6 +69,26 @@ class LLMPipeline:
                         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
                         PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
                         """
+
+        if (
+            "professor" in normalized
+            and self._is_tads_course_question(normalized)
+            and not any(
+                term in normalized
+                for term in ("aula", "horario", "dia", "turno", "disciplina")
+            )
+        ):
+            return prefixes + """
+SELECT DISTINCT ?nomeProfessor
+WHERE {
+  ?professor a :Professor .
+  OPTIONAL { ?professor rdfs:label ?labelProfessor . }
+  OPTIONAL { ?professor :nomeProfessor ?nomeLegadoProfessor . }
+  BIND(COALESCE(?labelProfessor, ?nomeLegadoProfessor) AS ?nomeProfessor)
+  FILTER(BOUND(?nomeProfessor))
+}
+ORDER BY ?nomeProfessor
+"""
 
         day_instances = {
             "segunda": ":diaSeg",
@@ -47,6 +103,7 @@ class LLMPipeline:
             (name for name, instance in day_instances.items() if name in normalized),
             None,
         )
+        period_number = self._extract_period_number(normalized)
         time_match = re.search(
             r"\b(\d{1,2})\s*(?:h|:\s*(\d{2}))"
             r"(?:\s*(?:ate|a|\-|\u2013|\u2014)\s*"
@@ -93,21 +150,33 @@ ORDER BY ?nomeDisciplina
 """
 
         workload_match = re.search(r"\b(\d{1,3})\s*h(?:oras?)?\b", normalized)
-        if workload_match and "disciplina" in normalized:
+        if (
+            workload_match
+            and "disciplina" in normalized
+            and not requested_day
+            and not any(
+                term in normalized
+                for term in ("aula", "horario", "turno", "sala", "turma", "professor")
+            )
+        ):
             workload = workload_match.group(1)
+            period_pattern = (
+                f":turma_TADS_{period_number}Periodo :ofereceDisciplina ?disciplina ."
+                if period_number
+                else ""
+            )
             return prefixes + f"""
-SELECT DISTINCT ?nomeDisciplina ?cargaHoraria ?diaSemana
+SELECT DISTINCT ?nomeDisciplina ?cargaHoraria
 WHERE {{
-  ?aula :temDisciplina ?disciplina ;
-        :ocorreNoDia ?dia .
+  {period_pattern}
+  ?disciplina a :Disciplina ;
+              :temCargaHoraria ?cargaHoraria .
   OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
   OPTIONAL {{ ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }}
   BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
-  ?disciplina :temCargaHoraria ?cargaHoraria .
-  ?dia :diaSemana ?diaSemana .
   FILTER(?cargaHoraria = {workload})
 }}
-ORDER BY ?nomeDisciplina ?diaSemana
+ORDER BY ?nomeDisciplina
 """
 
         if "disciplina" in normalized and "dia" in normalized:
@@ -171,25 +240,67 @@ WHERE {{
 ORDER BY ?nomeDisciplina ?turma
 """
 
-        period_number = None
-        period_match = re.search(r"\b([1-6])(?:\s*[oaº°])?\s*periodo\b", normalized)
-        if period_match:
-            period_number = period_match.group(1)
-        else:
-            ordinal_words = {
-                "primeiro": "1",
-                "segundo": "2",
-                "terceiro": "3",
-                "quarto": "4",
-                "quinto": "5",
-                "sexto": "6",
-            }
-            for ordinal_name, number in ordinal_words.items():
-                if ordinal_name in normalized and "periodo" in normalized:
-                    period_number = number
-                    break
+        if (
+            "turma" in normalized
+            and self._is_tads_course_question(normalized)
+            and not any(
+                term in normalized
+                for term in ("aula", "horario", "dia", "disciplina", "sala")
+            )
+        ):
+            period_filter = (
+                f"FILTER(?periodo = :periodo{period_number})"
+                if period_number
+                else ""
+            )
+            return prefixes + f"""
+SELECT DISTINCT ?turma ?periodo
+WHERE {{
+  ?turma a :Turma ;
+         :pertencePeriodo ?periodo .
+  {period_filter}
+}}
+ORDER BY ?periodo ?turma
+"""
 
-        if period_number and "disciplina" in normalized:
+        if (
+            "periodo" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "disciplina",
+                    "turma",
+                    "aula",
+                    "horario",
+                    "dia",
+                    "professor",
+                    "sala",
+                    "turno",
+                )
+            )
+        ):
+            period_filter = (
+                f"VALUES ?periodo {{ :periodo{period_number} }}"
+                if period_number
+                else ""
+            )
+            return prefixes + f"""
+SELECT DISTINCT ?periodo
+WHERE {{
+  ?periodo a :Periodo .
+  {period_filter}
+}}
+ORDER BY ?periodo
+"""
+
+        if (
+            period_number
+            and "disciplina" in normalized
+            and not any(
+                term in normalized
+                for term in ("aula", "horario", "dia", "sala", "turno", "professor")
+            )
+        ):
             return prefixes + f"""
 SELECT DISTINCT ?nomeDisciplina ?cargaHoraria
 WHERE {{
@@ -199,6 +310,42 @@ WHERE {{
   BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
   OPTIONAL {{ ?disciplina :temCargaHoraria ?cargaHoraria . }}
 }}
+"""
+
+        if (
+            "disciplina" in normalized
+            and "professor" not in normalized
+            and not requested_day
+            and not any(
+                term in normalized
+                for term in (
+                    "horario",
+                    "aula",
+                    "dia",
+                    "turno",
+                    "sala",
+                    "turma",
+                )
+            )
+        ):
+            return prefixes + """
+SELECT DISTINCT ?nomeDisciplina
+WHERE {
+  VALUES ?turma {
+    :turma_TADS_1Periodo
+    :turma_TADS_2Periodo
+    :turma_TADS_3Periodo
+    :turma_TADS_4Periodo
+    :turma_TADS_5Periodo
+    :turma_TADS_6Periodo
+  }
+  ?turma :ofereceDisciplina ?disciplina .
+  OPTIONAL { ?disciplina rdfs:label ?labelDisciplina . }
+  OPTIONAL { ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }
+  BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
+  FILTER(BOUND(?nomeDisciplina))
+}
+ORDER BY ?nomeDisciplina
 """
 
         professor_disciplines = re.search(
@@ -334,32 +481,51 @@ ORDER BY ?diaSemana ?horaInicio ?nomeProfessor
             )
         ):
             return prefixes + """
-SELECT DISTINCT ?nomeDisciplina
-       (COUNT(DISTINCT ?aula) AS ?qtdOfertas)
+SELECT DISTINCT ?nomeDisciplina ?turma ?horario ?diaSemana ?horaInicio ?horaFim
 WHERE {
-  ?aula :temDisciplina ?disciplina .
+  ?aula a :Aula ;
+        :temDisciplina ?disciplina .
   OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
   OPTIONAL {{ ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }}
   BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
+  OPTIONAL { ?aula :pertenceATurma ?turma . }
+  OPTIONAL {
+    ?aula :ocorreNoDia ?dia .
+    ?dia :diaSemana ?diaSemana .
+  }
+  OPTIONAL {
+    ?aula :ocorreEmHorario ?horario .
+    ?horario :horaInicio ?horaInicio ;
+             :horaFim ?horaFim .
+  }
 }
-GROUP BY ?nomeDisciplina
-HAVING (COUNT(DISTINCT ?aula) > 1)
-ORDER BY DESC(?qtdOfertas) ?nomeDisciplina
+ORDER BY ?nomeDisciplina ?turma ?diaSemana ?horaInicio
 """
 
-        if "tads" in normalized and "sala" in normalized:
+        if (
+            self._is_tads_course_question(normalized)
+            and "sala" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "disciplina",
+                    "turma",
+                    "aula",
+                    "horario",
+                    "dia",
+                    "turno",
+                    "professor",
+                )
+            )
+        ):
             return prefixes + """
 SELECT DISTINCT ?nomeSala
 WHERE {
-  ?sala a :Sala ;
-        :nomeSala ?nomeLegadoSala .
-  OPTIONAL {{ ?sala rdfs:label ?labelSala . }}
+  :cursoTADS :possuiSala ?sala .
+  OPTIONAL { ?sala rdfs:label ?labelSala . }
+  OPTIONAL { ?sala :nomeSala ?nomeLegadoSala . }
   BIND(COALESCE(?labelSala, ?nomeLegadoSala) AS ?nomeSala)
-  FILTER(
-    REGEX(?nomeSala, "TADS", "i")
-    ||
-    REGEX(?nomeSala, "Redes", "i")
-  )
+  FILTER(BOUND(?nomeSala))
 }
 ORDER BY ?nomeSala
 """
@@ -443,6 +609,107 @@ WHERE {{
 }}
 """
 
+        if (
+            "dia" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "aula",
+                    "disciplina",
+                    "professor",
+                    "horario",
+                    "turma",
+                    "sala",
+                    "turno",
+                )
+            )
+        ):
+            return prefixes + """
+SELECT DISTINCT ?diaSemana
+WHERE {
+  ?dia a :Dia ;
+       :diaSemana ?diaSemana .
+}
+ORDER BY ?diaSemana
+"""
+
+        if (
+            "horario" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "aula",
+                    "disciplina",
+                    "professor",
+                    "dia",
+                    "turma",
+                    "sala",
+                    "turno",
+                )
+            )
+        ):
+            return prefixes + """
+SELECT DISTINCT ?horaInicio ?horaFim
+WHERE {
+  ?horario a :Horario ;
+           :horaInicio ?horaInicio ;
+           :horaFim ?horaFim .
+}
+ORDER BY ?horaInicio
+"""
+
+        if (
+            "turno" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "aula",
+                    "disciplina",
+                    "professor",
+                    "dia",
+                    "horario",
+                    "turma",
+                    "sala",
+                )
+            )
+        ):
+            return prefixes + """
+SELECT DISTINCT ?nomeTurno
+WHERE {
+  ?turno a :Turno ;
+         :nomeTurno ?nomeTurno .
+}
+ORDER BY ?nomeTurno
+"""
+
+        if (
+            "sala" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "disciplina",
+                    "turma",
+                    "alocad",
+                    "aula",
+                    "horario",
+                    "dia",
+                    "turno",
+                    "professor",
+                )
+            )
+        ):
+            return prefixes + """
+SELECT DISTINCT ?nomeSala
+WHERE {
+  ?sala a :Sala .
+  OPTIONAL { ?sala rdfs:label ?labelSala . }
+  OPTIONAL { ?sala :nomeSala ?nomeLegadoSala . }
+  BIND(COALESCE(?labelSala, ?nomeLegadoSala) AS ?nomeSala)
+  FILTER(BOUND(?nomeSala))
+}
+ORDER BY ?nomeSala
+"""
+
         return None
 
     def _clean_sparql_code(self, raw_text: str) -> str:
@@ -493,6 +760,25 @@ WHERE {{
         """
         normalized = self._normalize_question(user_question)
 
+        if (
+            "professor" in normalized
+            and self._is_tads_course_question(normalized)
+            and not any(
+                term in normalized
+                for term in ("aula", "horario", "dia", "turno", "disciplina")
+            )
+        ):
+            names = []
+            for item in raw_data:
+                name = item.get("nomeProfessor")
+                if name and name not in names:
+                    names.append(name)
+            if not names:
+                return "Não há professores cadastrados na ontologia do curso de TADS."
+            lines = ["Professores cadastrados na ontologia do curso de TADS:", ""]
+            lines.extend(f"- {name}" for name in names)
+            return "\n".join(lines)
+
         professor_name_match = re.search(
             r"(?:professor(?:a)?|pelo professor)\s+([a-z\u00c0-\u00ff]+)",
             normalized,
@@ -528,20 +814,7 @@ WHERE {{
                     lines.append(f"- {name}{suffix}")
                 return "\n".join(lines)
 
-        period_match = re.search(r"\b([1-6])(?:\s*[oaº°])?\s*periodo\b", normalized)
-        period_number = period_match.group(1) if period_match else None
-        if not period_number:
-            for ordinal_name, number in {
-                "primeiro": "1",
-                "segundo": "2",
-                "terceiro": "3",
-                "quarto": "4",
-                "quinto": "5",
-                "sexto": "6",
-            }.items():
-                if ordinal_name in normalized and "periodo" in normalized:
-                    period_number = number
-                    break
+        period_number = self._extract_period_number(normalized)
 
         day_name = None
         for name in ("segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo"):
@@ -566,58 +839,26 @@ WHERE {{
 
 
         workload_match = re.search(r"\b(\d{1,3})\s*h(?:oras?)?\b", normalized)
-        if raw_data and workload_match and "disciplina" in normalized:
+        if workload_match and "disciplina" in normalized:
             workload = workload_match.group(1)
-            disciplines = {}
+            disciplines = []
             for item in raw_data:
                 name = item.get("nomeDisciplina")
-                day = item.get("diaSemana")
-                if not name:
-                    continue
-                disciplines.setdefault(name, [])
-                if day and day not in disciplines[name]:
-                    disciplines[name].append(day)
+                if name and name not in disciplines:
+                    disciplines.append(name)
             if disciplines:
-                lines = [f"Disciplinas com carga horária de {workload}h:", ""]
-                for name, days in disciplines.items():
-                    if days:
-                        lines.append(f"- {name}: {', '.join(days)}")
-                    else:
-                        lines.append(f"- {name}")
+                heading = f"Disciplinas com carga horária de {workload}h"
+                if period_number:
+                    heading += f" no {period_number}º período"
+                lines = [heading + ":", ""]
+                lines.extend(f"- {name}" for name in disciplines)
                 return "\n".join(lines)
+            return f"Não foram encontradas disciplinas com carga horária de {workload}h."
 
         professor_schedule = re.search(
             r"(?:professor(?:a)?|pelo professor)\s+([a-z\u00c0-\u00ff]+)",
             normalized,
         )
-        if (
-            raw_data
-            and professor_schedule
-            and "disciplina" in normalized
-            and not any(word in normalized for word in ("horario", "dia", "quando", "aula"))
-        ):
-            professor_name = ""
-            disciplines = []
-            workloads = {}
-            for item in raw_data:
-                professor_name = professor_name or item.get("nomeProfessor", "")
-                name = item.get("nomeDisciplina")
-                if name and name not in disciplines:
-                    disciplines.append(name)
-                    workloads[name] = item.get("cargaHoraria")
-            if disciplines:
-                heading = (
-                    f"As disciplinas ministradas pelo professor {professor_name} são:"
-                    if professor_name
-                    else "As disciplinas ministradas pelo professor são:"
-                )
-                lines = [heading, ""]
-                for name in disciplines:
-                    workload = workloads[name]
-                    suffix = f" — carga horária: {workload} h" if workload else ""
-                    lines.append(f"- {name}{suffix}")
-                return "\n".join(lines)
-
         if (
             raw_data
             and professor_schedule
@@ -693,8 +934,7 @@ WHERE {{
             return "\n".join(lines)
 
         if (
-            raw_data
-            and "disciplina" in normalized
+            "disciplina" in normalized
             and (
                 "mais de uma" in normalized
                 or "mais de 1" in normalized
@@ -702,19 +942,79 @@ WHERE {{
                 or ("turma" in normalized and "bloco" in normalized)
             )
         ):
-            lines = [
-                "Disciplinas ofertadas em mais de uma oferta no semestre:",
-                "",
-            ]
+            grouped = {}
             for item in raw_data:
                 name = item.get("nomeDisciplina")
                 if not name:
                     continue
-                offers = item.get("qtdOfertas", "0")
-                lines.append(f"- {name}: {offers} ofertas")
+                group = grouped.setdefault(
+                    name,
+                    {"turmas": set(), "blocos": set(), "faixas": set()},
+                )
+                turma = item.get("turma")
+                if turma:
+                    turma_iri = turma.rsplit("#", 1)[-1]
+                    turma_match = re.search(r"turma_TADS_([1-6])Periodo", turma_iri)
+                    turma_name = (
+                        f"TADS {turma_match.group(1)}º período"
+                        if turma_match
+                        else turma_iri
+                    )
+                    group["turmas"].add(turma_name)
+                horario = item.get("horario")
+                if horario:
+                    group["blocos"].add(horario)
+                day = item.get("diaSemana")
+                start = item.get("horaInicio")
+                end = item.get("horaFim")
+                if day or start or end:
+                    group["faixas"].add((day or "", start or "", end or ""))
+
+            repeated = {
+                name: group
+                for name, group in grouped.items()
+                if len(group["turmas"]) > 1 or len(group["blocos"]) > 1
+            }
+            if not repeated:
+                return (
+                    "Não foram encontradas disciplinas ofertadas em mais de uma "
+                    "turma ou bloco de horário nos dados disponíveis."
+                )
+
+            lines = [
+                "Disciplinas ofertadas em mais de uma turma ou bloco de horário:",
+                "",
+            ]
+            for name, group in sorted(repeated.items()):
+                details = []
+                if group["turmas"]:
+                    turmas = ", ".join(sorted(group["turmas"]))
+                    details.append(f"{len(group['turmas'])} turma(s): {turmas}")
+                if group["blocos"]:
+                    details.append(f"{len(group['blocos'])} blocos de horário")
+                lines.append(f"- {name}: {'; '.join(details)}")
+                for day, start, end in sorted(group["faixas"]):
+                    if start and end:
+                        day_text = f"{day}: " if day else ""
+                        lines.append(f"  - {day_text}{start}–{end}")
             return "\n".join(lines)
 
-        if raw_data and "tads" in normalized and "sala" in normalized:
+        if (
+            self._is_tads_course_question(normalized)
+            and "sala" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "disciplina",
+                    "turma",
+                    "aula",
+                    "horario",
+                    "dia",
+                    "turno",
+                    "professor",
+                )
+            )
+        ):
             names = []
             for item in raw_data:
                 name = item.get("nomeSala")
@@ -851,7 +1151,11 @@ WHERE {{
                     lines.append(f"- {day}{schedule}")
                 return "\n".join(lines)
 
-        if raw_data and ("disciplina" in normalized) and (period_number or day_name):
+        if "disciplina" in normalized and (period_number or day_name):
+            if not raw_data:
+                if period_number:
+                    return f"Não foram encontradas disciplinas para o {period_number}º período."
+                return "Não foram encontradas disciplinas para o dia solicitado."
             if period_number:
                 heading = f"As disciplinas ofertadas para a turma do {period_number}º período são:"
             else:
@@ -874,6 +1178,192 @@ WHERE {{
                 workload = item.get("cargaHoraria")
                 suffix = f" — carga horária: {workload} h" if workload else ""
                 lines.append(f"- {name}{suffix}")
+            return "\n".join(lines)
+
+        if (
+            "turma" in normalized
+            and self._is_tads_course_question(normalized)
+            and not any(
+                term in normalized
+                for term in ("aula", "horario", "dia", "disciplina", "sala")
+            )
+        ):
+            names = []
+            for item in raw_data:
+                iri = item.get("turma", "").rsplit("#", 1)[-1]
+                match = re.search(r"turma_TADS_([1-6])Periodo", iri)
+                if match:
+                    name = f"TADS {match.group(1)}º período"
+                    if name not in names:
+                        names.append(name)
+            if not names:
+                return "Não foram encontradas turmas cadastradas para o curso de TADS."
+            lines = ["Turmas cadastradas para o curso de TADS:", ""]
+            lines.extend(f"- {name}" for name in names)
+            return "\n".join(lines)
+
+        if (
+            "periodo" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "disciplina",
+                    "turma",
+                    "aula",
+                    "horario",
+                    "dia",
+                    "professor",
+                    "sala",
+                    "turno",
+                )
+            )
+        ):
+            periods = []
+            for item in raw_data:
+                iri = item.get("periodo", "").rsplit("#", 1)[-1]
+                match = re.search(r"periodo([1-6])", iri)
+                if match:
+                    label = f"{match.group(1)}º período"
+                    if label not in periods:
+                        periods.append(label)
+            if not periods:
+                return "Não foram encontrados períodos cadastrados no curso."
+            lines = ["Períodos cadastrados no curso:", ""]
+            lines.extend(f"- {period}" for period in periods)
+            return "\n".join(lines)
+
+        if (
+            "dia" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "aula",
+                    "disciplina",
+                    "professor",
+                    "horario",
+                    "turma",
+                    "sala",
+                    "turno",
+                )
+            )
+        ):
+            days = []
+            for item in raw_data:
+                name = item.get("diaSemana")
+                if name and name not in days:
+                    days.append(name)
+            if not days:
+                return "Não foram encontrados dias cadastrados na ontologia."
+            lines = ["Dias da semana cadastrados:", ""]
+            lines.extend(f"- {day}" for day in days)
+            return "\n".join(lines)
+
+        if (
+            "horario" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "aula",
+                    "disciplina",
+                    "professor",
+                    "dia",
+                    "turma",
+                    "sala",
+                    "turno",
+                )
+            )
+        ):
+            intervals = []
+            for item in raw_data:
+                start = item.get("horaInicio")
+                end = item.get("horaFim")
+                interval = f"{start}–{end}" if start and end else None
+                if interval and interval not in intervals:
+                    intervals.append(interval)
+            if not intervals:
+                return "Não foram encontrados horários cadastrados na ontologia."
+            lines = ["Horários cadastrados:", ""]
+            lines.extend(f"- {interval}" for interval in intervals)
+            return "\n".join(lines)
+
+        if (
+            "turno" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "aula",
+                    "disciplina",
+                    "professor",
+                    "dia",
+                    "horario",
+                    "turma",
+                    "sala",
+                )
+            )
+        ):
+            shifts = []
+            for item in raw_data:
+                name = item.get("nomeTurno")
+                if name and name not in shifts:
+                    shifts.append(name)
+            if not shifts:
+                return "Não foram encontrados turnos cadastrados na ontologia."
+            lines = ["Turnos cadastrados:", ""]
+            lines.extend(f"- {shift}" for shift in shifts)
+            return "\n".join(lines)
+
+        if (
+            "sala" in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "disciplina",
+                    "turma",
+                    "alocad",
+                    "aula",
+                    "horario",
+                    "dia",
+                    "turno",
+                    "professor",
+                )
+            )
+        ):
+            rooms = []
+            for item in raw_data:
+                name = item.get("nomeSala")
+                if name and name not in rooms:
+                    rooms.append(name)
+            if not rooms:
+                return "Não foram encontradas salas cadastradas na ontologia."
+            lines = ["Salas cadastradas:", ""]
+            lines.extend(f"- {room}" for room in rooms)
+            return "\n".join(lines)
+
+        if (
+            "disciplina" in normalized
+            and "professor" not in normalized
+            and not any(
+                term in normalized
+                for term in (
+                    "aula",
+                    "horario",
+                    "dia",
+                    "sala",
+                    "turma",
+                    "periodo",
+                    "turno",
+                )
+            )
+        ):
+            disciplines = []
+            for item in raw_data:
+                name = item.get("nomeDisciplina")
+                if name and name not in disciplines:
+                    disciplines.append(name)
+            if not disciplines:
+                return "Não foram encontradas disciplinas cadastradas no curso de TADS."
+            lines = ["Disciplinas cadastradas no curso de TADS:", ""]
+            lines.extend(f"- {name}" for name in disciplines)
             return "\n".join(lines)
 
         prompt = build_response_prompt(user_question, raw_data)
@@ -939,7 +1429,7 @@ WHERE {{
             if verbose:
                 print(f"\n[3] Dados Retornados do Fuseki ({len(clean_data)} registro(s)):\n{json.dumps(clean_data, ensure_ascii=False, indent=2)}")
 
-            if not clean_data:
+            if self._query_uses_aula_data(sparql_query):
                 aula_count_result = self.fuseki.execute_query("""
 PREFIX : <http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#>
 SELECT (COUNT(DISTINCT ?aula) AS ?qtdAulas)
@@ -947,15 +1437,23 @@ WHERE {
   ?aula a :Aula .
 }
 """)
-                aula_count = 0
-                if aula_count_result["success"] and aula_count_result["data"]:
-                    aula_count = int(
-                        aula_count_result["data"][0].get("qtdAulas", {}).get("value", "0")
+                if not aula_count_result["success"]:
+                    raise RuntimeError(
+                        aula_count_result.get("error")
+                        or "Não foi possível verificar se há dados de Aula no Fuseki."
                     )
+                if not aula_count_result["data"]:
+                    raise RuntimeError(
+                        "A consulta de verificação não retornou a quantidade de aulas."
+                    )
+                aula_count = int(
+                    aula_count_result["data"][0].get("qtdAulas", {}).get("value", "0")
+                )
                 if aula_count == 0:
                     result_log["final_answer"] = (
-                        "Nenhuma instância de Aula foi importada no Fuseki. "
-                        "Envie o PDF do horário pelo endpoint /api/upload-pdf antes de realizar esta consulta."
+                        "Ainda não há dados de aulas nesta conversa. "
+                        "Envie o PDF do horário pelo botão de anexar arquivo do chat "
+                        "para que eu possa responder a perguntas sobre as aulas."
                     )
                     if verbose:
                         print(f"\n[4] Resposta Final do Agente:\n{result_log['final_answer']}\n")

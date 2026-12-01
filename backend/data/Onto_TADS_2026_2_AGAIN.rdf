@@ -817,6 +817,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#cursoTADS -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#cursoTADS">
+        <rdfs:label xml:lang="pt-br">Técnologia em Análise e Desenvolvimento de Sistemas</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Curso"/>
         <untitled-ontology-6:possuiSala rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labI"/>
         <untitled-ontology-6:possuiSala rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labII"/>
@@ -829,6 +830,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaDom -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaDom">
+        <rdfs:label xml:lang="pt-br">Domingo</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Dia"/>
         <untitled-ontology-6:diaSemana>Domingo</untitled-ontology-6:diaSemana>
     </owl:NamedIndividual>
@@ -838,6 +840,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaQua -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaQua">
+        <rdfs:label xml:lang="pt-br">Quarta-Feira</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Dia"/>
         <untitled-ontology-6:diaSemana>Quarta-Feira</untitled-ontology-6:diaSemana>
     </owl:NamedIndividual>
@@ -847,6 +850,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaQui -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaQui">
+        <rdfs:label xml:lang="pt-br">Quinta-Feira</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Dia"/>
         <untitled-ontology-6:diaSemana>Quinta-Feira</untitled-ontology-6:diaSemana>
     </owl:NamedIndividual>
@@ -856,6 +860,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaSab -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaSab">
+        <rdfs:label xml:lang="pt-br">Sábado</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Dia"/>
         <untitled-ontology-6:diaSemana>Sábado</untitled-ontology-6:diaSemana>
     </owl:NamedIndividual>
@@ -865,6 +870,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaSeg -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaSeg">
+        <rdfs:label xml:lang="pt-br">Segunda-Feira</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Dia"/>
         <untitled-ontology-6:diaSemana>Segunda-Feira</untitled-ontology-6:diaSemana>
     </owl:NamedIndividual>
@@ -874,6 +880,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaSex -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaSex">
+        <rdfs:label xml:lang="pt-br">Sexta-Feira</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Dia"/>
         <untitled-ontology-6:diaSemana>Sexta-Feira</untitled-ontology-6:diaSemana>
     </owl:NamedIndividual>
@@ -883,6 +890,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaTer -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#diaTer">
+        <rdfs:label xml:lang="pt-br">Terça-Feira</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Dia"/>
         <untitled-ontology-6:diaSemana>Terça-Feira</untitled-ontology-6:diaSemana>
     </owl:NamedIndividual>
@@ -892,6 +900,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disAdmIn -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disAdmIn">
+        <rdfs:label xml:lang="pt-br">Administração de Serviços na Internet</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Administração de Serviços na Internet</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -902,6 +911,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disAlgorI -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disAlgorI">
+        <rdfs:label xml:lang="pt-br">Algoritmos I</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Algoritmos I</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -912,6 +922,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disAlgorII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disAlgorII">
+        <rdfs:label xml:lang="pt-br">Algoritmos II</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Algoritmos II</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -922,6 +933,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disAnalis -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disAnalis">
+        <rdfs:label xml:lang="pt-br">Análise de Sistemas</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Análise de Sistemas</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">81</untitled-ontology-6:temCargaHoraria>
@@ -932,6 +944,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disBancoI -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disBancoI">
+        <rdfs:label xml:lang="pt-br">Banco de Dados I</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Banco de Dados I</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -942,6 +955,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disBancoII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disBancoII">
+        <rdfs:label xml:lang="pt-br">Banco de Dados II</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Banco de Dados II</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">81</untitled-ontology-6:temCargaHoraria>
@@ -952,6 +966,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disCompG -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disCompG">
+        <rdfs:label xml:lang="pt-br">Computação Gráfica</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Computação Gráfica</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -962,6 +977,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disCompu -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disCompu">
+        <rdfs:label xml:lang="pt-br">Computação e Sociedade</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Computação e Sociedade</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -972,6 +988,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disEmpre -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disEmpre">
+        <rdfs:label xml:lang="pt-br">Empreendedorismo</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Empreendedorismo</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -982,6 +999,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disEngenI -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disEngenI">
+        <rdfs:label xml:lang="pt-br">Engenharia de Software I</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Engenharia de Software I</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -992,6 +1010,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disEngenII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disEngenII">
+        <rdfs:label xml:lang="pt-br">Engenharia de Software II</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Engenharia de Software II</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1002,6 +1021,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disEstrut -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disEstrut">
+        <rdfs:label xml:lang="pt-br">Estruturas de Dados</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Estruturas de Dados</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">81</untitled-ontology-6:temCargaHoraria>
@@ -1012,6 +1032,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disFundam -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disFundam">
+        <rdfs:label xml:lang="pt-br">Fundamentos da Computação</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Fundamentos da Computação</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1022,6 +1043,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disIngl -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disIngl">
+        <rdfs:label xml:lang="pt-br">Inglês Instrumental</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Inglês Instrumental</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1032,6 +1054,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disInteli -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disInteli">
+        <rdfs:label xml:lang="pt-br">Inteligência Artificial</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Inteligência Artificial</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1042,6 +1065,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disIntera -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disIntera">
+        <rdfs:label xml:lang="pt-br">Interação Humano-Computador</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Interação Humano-computador</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1052,6 +1076,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disLegis -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disLegis">
+        <rdfs:label xml:lang="pt-br">Legislação de Informática</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Legislação de Informática</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1062,6 +1087,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disLibra -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disLibra">
+        <rdfs:label xml:lang="pt-br">Libras</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Libras</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1072,6 +1098,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disMatem -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disMatem">
+        <rdfs:label xml:lang="pt-br">Matemática</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Matemática</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1082,6 +1109,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disMetod -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disMetod">
+        <rdfs:label xml:lang="pt-br">Metodologia Científica</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Metodologia Científica</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1092,6 +1120,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgI -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgI">
+        <rdfs:label xml:lang="pt-br">Programação I</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Programação I</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">81</untitled-ontology-6:temCargaHoraria>
@@ -1102,6 +1131,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgII">
+        <rdfs:label xml:lang="pt-br">Programação II</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Programação II</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1112,6 +1142,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgIII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgIII">
+        <rdfs:label xml:lang="pt-br">Programação III</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Programação III</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1122,6 +1153,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgWI -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgWI">
+        <rdfs:label xml:lang="pt-br">Programação pra Web I</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Programação para Web I</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1132,6 +1164,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgWII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgWII">
+        <rdfs:label xml:lang="pt-br">Programação pra Web II</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Programação para Web II</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1142,6 +1175,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgWIII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProgWIII">
+        <rdfs:label xml:lang="pt-br">Programação pra Web III</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Programação para Web III</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1152,6 +1186,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProjI -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProjI">
+        <rdfs:label xml:lang="pt-br">Projeto Interdisciplinar I</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#DisciplinaProjInter"/>
         <untitled-ontology-6:nomeDisciplina>Projeto Interdisciplinar I</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">81</untitled-ontology-6:temCargaHoraria>
@@ -1162,6 +1197,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProjII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProjII">
+        <rdfs:label xml:lang="pt-br">Projeto Interdisciplinar II</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#DisciplinaProjInter"/>
         <untitled-ontology-6:nomeDisciplina>Projeto Interdisciplinar II</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">81</untitled-ontology-6:temCargaHoraria>
@@ -1172,6 +1208,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProjIII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProjIII">
+        <rdfs:label xml:lang="pt-br">Projeto Interdisciplinar III</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#DisciplinaProjInter"/>
         <untitled-ontology-6:nomeDisciplina>Projeto Interdisciplinar III</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">81</untitled-ontology-6:temCargaHoraria>
@@ -1182,6 +1219,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProjIV -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disProjIV">
+        <rdfs:label xml:lang="pt-br">Projeto Interdisciplinar IV</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#DisciplinaProjInter"/>
         <untitled-ontology-6:nomeDisciplina>Projeto Interdisciplinar IV</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">81</untitled-ontology-6:temCargaHoraria>
@@ -1192,6 +1230,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disRede -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disRede">
+        <rdfs:label xml:lang="pt-br">Redes de Computadores</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Redes de Computadores</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1202,6 +1241,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disSegu -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disSegu">
+        <rdfs:label xml:lang="pt-br">Segurança da Informação</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Segurança da Informação</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1212,6 +1252,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disSisteO -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disSisteO">
+        <rdfs:label xml:lang="pt-br">Sistemas Operacionais</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Sistemas Operacionais</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1222,6 +1263,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disSistem -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disSistem">
+        <rdfs:label xml:lang="pt-br">Sistemas Distribuídos</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Disciplina"/>
         <untitled-ontology-6:nomeDisciplina>Sistemas Distribuídos</untitled-ontology-6:nomeDisciplina>
         <untitled-ontology-6:temCargaHoraria rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">54</untitled-ontology-6:temCargaHoraria>
@@ -1232,6 +1274,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disTCCI -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disTCCI">
+        <rdfs:label xml:lang="pt-br">Trabalho de Conclusão de Curso I</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#DisciplinaTCC"/>
         <untitled-ontology-6:requerSala rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labRedes"/>
         <untitled-ontology-6:nomeDisciplina>Trabalho de Conclusão de Curso I</untitled-ontology-6:nomeDisciplina>
@@ -1243,6 +1286,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disTCCII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#disTCCII">
+        <rdfs:label xml:lang="pt-br">Trabalho de Conclusão de Curso II</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#DisciplinaTCC"/>
         <untitled-ontology-6:requerSala rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labRedes"/>
         <untitled-ontology-6:nomeDisciplina>Trabalho de Conclusão de Curso II</untitled-ontology-6:nomeDisciplina>
@@ -1254,6 +1298,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labI -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labI">
+        <rdfs:label xml:lang="pt-br">Laboratório TADS 01</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Sala"/>
         <untitled-ontology-6:nomeSala>Laboratório TADS 01</untitled-ontology-6:nomeSala>
     </owl:NamedIndividual>
@@ -1263,6 +1308,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labII">
+        <rdfs:label xml:lang="pt-br">Laboratório TADS 02</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Sala"/>
         <untitled-ontology-6:nomeSala>Laboratório TADS 02</untitled-ontology-6:nomeSala>
     </owl:NamedIndividual>
@@ -1272,6 +1318,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labIII -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labIII">
+        <rdfs:label xml:lang="pt-br">Laboratório TADS 03</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Sala"/>
         <untitled-ontology-6:nomeSala>Laboratório TADS 03</untitled-ontology-6:nomeSala>
     </owl:NamedIndividual>
@@ -1281,6 +1328,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labRedes -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#labRedes">
+        <rdfs:label xml:lang="pt-br">Laboratório de Redes</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Sala"/>
         <untitled-ontology-6:nomeSala>Laboratório de Redes</untitled-ontology-6:nomeSala>
     </owl:NamedIndividual>
@@ -1290,6 +1338,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo1 -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo1">
+        <rdfs:label xml:lang="pt-br">Primeiro período</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Periodo"/>
     </owl:NamedIndividual>
     
@@ -1298,6 +1347,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo2 -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo2">
+        <rdfs:label xml:lang="pt-br">Segundo período</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Periodo"/>
     </owl:NamedIndividual>
     
@@ -1306,6 +1356,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo3 -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo3">
+        <rdfs:label xml:lang="pt-br">Terceiro período</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Periodo"/>
     </owl:NamedIndividual>
     
@@ -1314,6 +1365,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo4 -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo4">
+        <rdfs:label xml:lang="pt-br">Quarto período</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Periodo"/>
     </owl:NamedIndividual>
     
@@ -1322,6 +1374,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo5 -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo5">
+        <rdfs:label xml:lang="pt-br">Quinto período</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Periodo"/>
     </owl:NamedIndividual>
     
@@ -1330,6 +1383,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo6 -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#periodo6">
+        <rdfs:label xml:lang="pt-br">Sexto período</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Periodo"/>
     </owl:NamedIndividual>
     
@@ -1338,6 +1392,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profAladir -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profAladir">
+        <rdfs:label xml:lang="pt-br">Aladir Ferreira da Silva Júnior</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Aladir Ferreira da Silva Júnior</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1347,6 +1402,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profBenhur -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profBenhur">
+        <rdfs:label xml:lang="pt-br">Benhur Arantes de Oliveira</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Benhur Arantes de Oliveira</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1356,6 +1412,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profCelio -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profCelio">
+        <rdfs:label xml:lang="pt-br">Célio Bernardo de Lima</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Célio Bernardo de Lima</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1365,6 +1422,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profCleuber -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profCleuber">
+        <rdfs:label xml:lang="pt-br">Cleuber Antônio Teixeira Cardoso</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Cleuber Antônio Teixeira Cardoso</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1374,6 +1432,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profDanillo -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profDanillo">
+        <rdfs:label xml:lang="pt-br">Danillo Vaz Borges de Assis</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Danillo Vaz Borges de Assis</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1383,6 +1442,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profEliane -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profEliane">
+        <rdfs:label xml:lang="pt-br">Eliane Raimann</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Eliane Raimann</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1392,6 +1452,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profFlavio -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profFlavio">
+        <rdfs:label xml:lang="pt-br">Flávio de Assis Vilela</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Flávio de Assis Vilela</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1401,6 +1462,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profGustavo -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profGustavo">
+        <rdfs:label xml:lang="pt-br">Gustavo de Assis Costa</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Gustavo de Assis Costa</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1410,6 +1472,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profJose -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profJose">
+        <rdfs:label xml:lang="pt-br">José Gabriel</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>José Gabriel</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1419,6 +1482,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profLeizer -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profLeizer">
+        <rdfs:label xml:lang="pt-br">Leizer Fernandes Moraes</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Leizer Fernandes Moraes</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1428,6 +1492,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profMaria -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profMaria">
+        <rdfs:label xml:lang="pt-br">Maria Cristina</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Maria Cristina</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1437,6 +1502,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profMurilo -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profMurilo">
+        <rdfs:label xml:lang="pt-br">Murilo de Assis Silva</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Murilo de Assis Silva</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1446,6 +1512,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profRoney -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profRoney">
+        <rdfs:label xml:lang="pt-br">Roney Lopes Lima</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Roney Lopes Lima</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1455,6 +1522,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profSergio -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profSergio">
+        <rdfs:label xml:lang="pt-br">Sérgio Henrique de Almeida</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Sergio Henrique de Almeida</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1464,6 +1532,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profThiago -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profThiago">
+        <rdfs:label xml:lang="pt-br">Thiago André Rodrigues Leite</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Thiago André Rodrigues Leite</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1473,6 +1542,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profThiagoV -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profThiagoV">
+        <rdfs:label xml:lang="pt-br">Thiago Vedovatto</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Thiago Vedovatto</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1482,6 +1552,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profVandimar -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#profVandimar">
+        <rdfs:label xml:lang="pt-br">Vandimar Marques Damas</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Professor"/>
         <untitled-ontology-6:nomeProfessor>Vandimar Marques Damas</untitled-ontology-6:nomeProfessor>
     </owl:NamedIndividual>
@@ -1587,6 +1658,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#turnoManha -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#turnoManha">
+        <rdfs:label xml:lang="pt-br">Manhã</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Turno"/>
         <untitled-ontology-6:nomeTurno>Manhã</untitled-ontology-6:nomeTurno>
     </owl:NamedIndividual>
@@ -1596,6 +1668,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#turnoNoite -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#turnoNoite">
+        <rdfs:label xml:lang="pt-br">Noite</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Turno"/>
         <untitled-ontology-6:nomeTurno>Noite</untitled-ontology-6:nomeTurno>
     </owl:NamedIndividual>
@@ -1605,6 +1678,7 @@
     <!-- http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#turnoTarde -->
 
     <owl:NamedIndividual rdf:about="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#turnoTarde">
+        <rdfs:label xml:lang="pt-br">Tarde</rdfs:label>
         <rdf:type rdf:resource="http://www.semanticweb.org/luan/ontologies/2026/8/untitled-ontology-6#Turno"/>
         <untitled-ontology-6:nomeTurno>Tarde</untitled-ontology-6:nomeTurno>
     </owl:NamedIndividual>
