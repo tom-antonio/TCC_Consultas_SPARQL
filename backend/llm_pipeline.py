@@ -60,6 +60,91 @@ class LLMPipeline:
             )
         )
 
+    def _find_matching_discipline(
+        self,
+        normalized_question: str,
+        prefixes: str,
+    ) -> tuple[str, str] | None:
+        result = self.fuseki.execute_query(prefixes + """
+SELECT DISTINCT ?disciplina ?label ?nomeLegado
+WHERE {
+  VALUES ?classe { :Disciplina :DisciplinaTCC :DisciplinaProjInter }
+  ?disciplina a ?classe .
+  OPTIONAL { ?disciplina rdfs:label ?label . }
+  OPTIONAL { ?disciplina :nomeDisciplina ?nomeLegado . }
+}
+""")
+        if not result["success"]:
+            raise RuntimeError(
+                result.get("error") or "Não foi possível localizar a disciplina na ontologia."
+            )
+
+        matches = []
+        for binding in result["data"]:
+            iri = binding.get("disciplina", {}).get("value", "")
+            if not iri:
+                continue
+
+            name = (
+                binding.get("label", {}).get("value")
+                or binding.get("nomeLegado", {}).get("value")
+                or iri.rsplit("#", 1)[-1]
+            )
+            normalized_name = self._normalize_question(name)
+            local_name = iri.rsplit("#", 1)[-1]
+            if local_name.lower().startswith("dis"):
+                local_name = local_name[3:]
+            normalized_identifier = re.sub(
+                r"[^a-z0-9]",
+                "",
+                self._normalize_question(local_name),
+            )
+
+            if (
+                normalized_name in normalized_question
+                or (
+                    len(normalized_identifier) >= 4
+                    and self._contains_identifier(
+                        normalized_identifier,
+                        normalized_question,
+                    )
+                )
+            ):
+                matches.append((iri, name))
+
+        return matches[0] if len(matches) == 1 else None
+
+    def _asks_for_teacher_of_discipline(self, normalized_question: str) -> bool:
+        return "disciplina" in normalized_question and (
+            "qual professor" in normalized_question
+            or "que professor" in normalized_question
+            or (
+                "quem" in normalized_question
+                and any(
+                    verb in normalized_question
+                    for verb in ("ministra", "ensina", "leciona")
+                )
+            )
+        )
+
+    def _asks_for_discipline_days(self, normalized_question: str) -> bool:
+        return "disciplina" in normalized_question and any(
+            phrase in normalized_question
+            for phrase in ("quais dias", "que dias", "em que dia", "quando")
+        )
+
+    def _contains_identifier(self, identifier: str, normalized_question: str) -> bool:
+        tokens = re.findall(r"[a-z0-9]+", normalized_question)
+        for start in range(len(tokens)):
+            candidate = ""
+            for token in tokens[start:]:
+                candidate += token
+                if candidate == identifier:
+                    return True
+                if len(candidate) >= len(identifier):
+                    break
+        return False
+
     def _build_deterministic_query(self, user_question: str) -> str | None:
         """Resolve filtros comuns sem depender da LLM para evitar consultas amplas."""
         normalized = self._normalize_question(user_question)
@@ -69,6 +154,27 @@ class LLMPipeline:
                         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
                         PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
                         """
+
+        if self._asks_for_teacher_of_discipline(normalized):
+            discipline = self._find_matching_discipline(normalized, prefixes)
+            if discipline:
+                discipline_iri, _ = discipline
+                return prefixes + f"""
+SELECT DISTINCT ?nomeDisciplina ?nomeProfessor
+WHERE {{
+  VALUES ?disciplina {{ <{discipline_iri}> }}
+  ?aula :temDisciplina ?disciplina ;
+        :ministradaPor ?professor ;
+        :pertenceATurma ?turma .
+  OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
+  OPTIONAL {{ ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }}
+  BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
+  OPTIONAL {{ ?professor rdfs:label ?labelProfessor . }}
+  OPTIONAL {{ ?professor :nomeProfessor ?nomeLegadoProfessor . }}
+  BIND(COALESCE(?labelProfessor, ?nomeLegadoProfessor) AS ?nomeProfessor)
+}}
+ORDER BY ?nomeProfessor
+"""
 
         if (
             "professor" in normalized
@@ -187,40 +293,26 @@ WHERE {{
 ORDER BY ?nomeDisciplina
 """
 
-        if "disciplina" in normalized and "dia" in normalized:
-            discipline_result = self.fuseki.execute_query(prefixes + """
-SELECT DISTINCT ?nomeDisciplina
-WHERE {
-  ?disciplina a :Disciplina ;
-              :nomeDisciplina ?nomeLegado .
-  OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
-  BIND(COALESCE(?labelDisciplina, ?nomeLegado) AS ?nomeDisciplina)
-}
-""")
-            if discipline_result["success"]:
-                for binding in discipline_result["data"]:
-                    discipline_name = binding.get("nomeDisciplina", {}).get("value")
-                    if not discipline_name:
-                        continue
-                    normalized_name = self._normalize_question(discipline_name)
-                    if normalized_name in normalized:
-                        escaped_name = discipline_name.replace("\\", "\\\\").replace('"', '\\"')
-                        return prefixes + f"""
+        if self._asks_for_discipline_days(normalized):
+            discipline = self._find_matching_discipline(normalized, prefixes)
+            if discipline:
+                discipline_iri, _ = discipline
+                return prefixes + f"""
 SELECT DISTINCT ?nomeDisciplina ?diaSemana ?horaInicio ?horaFim
 WHERE {{
+  VALUES ?disciplina {{ <{discipline_iri}> }}
   ?aula :temDisciplina ?disciplina ;
         :ocorreNoDia ?dia .
   ?aula :pertenceATurma ?turma .
-  OPTIONAL {{ ?aula :ocorreEmHorario ?horario . }}
   OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
   OPTIONAL {{ ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }}
   BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
   ?dia :diaSemana ?diaSemana .
   OPTIONAL {{
+    ?aula :ocorreEmHorario ?horario .
     ?horario :horaInicio ?horaInicio ;
              :horaFim ?horaFim .
   }}
-  FILTER(REGEX(?nomeDisciplina, "{escaped_name}", "i"))
 }}
 ORDER BY ?diaSemana ?horaInicio
 """
@@ -783,6 +875,27 @@ ORDER BY ?nomeSala
         """
         normalized = self._normalize_question(user_question)
 
+        if self._asks_for_teacher_of_discipline(normalized):
+            professor_names = list(dict.fromkeys(
+                item.get("nomeProfessor")
+                for item in raw_data
+                if item.get("nomeProfessor")
+            ))
+            discipline_name = next(
+                (
+                    item.get("nomeDisciplina")
+                    for item in raw_data
+                    if item.get("nomeDisciplina")
+                ),
+                None,
+            )
+            if not professor_names:
+                return "Não foram encontrados professores para a disciplina solicitada."
+            teachers = ", ".join(professor_names)
+            if discipline_name:
+                return f"A disciplina {discipline_name} é ministrada por {teachers}."
+            return f"A disciplina solicitada é ministrada por {teachers}."
+
         if (
             "professor" in normalized
             and self._is_tads_course_question(normalized)
@@ -1155,24 +1268,47 @@ ORDER BY ?nomeSala
             lines.extend(["", "Horários vespertinos: 14:00–15:30, 15:45–17:15 e 17:30–19:00."])
             return "\n".join(lines)
 
-        if raw_data and "disciplina" in normalized and "dia" in normalized:
-            entries = []
-            discipline_name = None
-            for item in raw_data:
-                discipline_name = discipline_name or item.get("nomeDisciplina")
-                day = item.get("diaSemana")
-                start = item.get("horaInicio")
-                end = item.get("horaFim")
-                entry = (day, start, end)
-                if entry not in entries:
-                    entries.append(entry)
+        if self._asks_for_discipline_days(normalized):
+            days = list(dict.fromkeys(
+                item.get("diaSemana")
+                for item in raw_data
+                if item.get("diaSemana")
+            ))
+            if not days:
+                return "Não foram encontrados dias para a disciplina solicitada."
 
-            if discipline_name and entries:
-                lines = [f"A disciplina {discipline_name} é ministrada nos seguintes dias:", ""]
-                for day, start, end in entries:
-                    schedule = f", {start}–{end}" if start and end else ""
-                    lines.append(f"- {day}{schedule}")
-                return "\n".join(lines)
+            discipline_name = next(
+                (
+                    item.get("nomeDisciplina")
+                    for item in raw_data
+                    if item.get("nomeDisciplina")
+                ),
+                "solicitada",
+            )
+            if any(term in normalized for term in ("horario", "hora")):
+                schedules = list(dict.fromkeys(
+                    (
+                        item.get("diaSemana"),
+                        item.get("horaInicio"),
+                        item.get("horaFim"),
+                    )
+                    for item in raw_data
+                    if item.get("diaSemana")
+                ))
+                lines = [
+                    f"A disciplina {discipline_name} é ministrada nos seguintes dias e horários:",
+                    "",
+                ]
+                for day, start, end in schedules:
+                    suffix = f", {start}–{end}" if start and end else ""
+                    lines.append(f"- {day}{suffix}")
+            else:
+                lines = [
+                    f"A disciplina {discipline_name} é ministrada nos seguintes dias:",
+                    "",
+                ]
+                lines.extend(f"- {day}" for day in days)
+            return "\n".join(lines)
 
         if "disciplina" in normalized and (period_number or day_name):
             if not raw_data:
