@@ -43,14 +43,19 @@ Use rdfs:label quando estiver disponível; caso contrário, use as propriedades 
 - :possuiSala -> aponta para as salas disponíveis ao curso
 
 ### CONSULTAS DE CATÁLOGO:
-- Para listar as turmas do TADS, consulte os indivíduos :Turma e :pertencePeriodo. Não dependa de :cursoTADS :ofereceTurma: essa relação não está declarada na ontologia carregada.
-- Para listar disciplinas, use :ofereceDisciplina a partir das turmas; para carga horária, use :temCargaHoraria diretamente na disciplina.
-- Para listar períodos, dias, horários, turnos e salas, consulte os indivíduos das classes correspondentes e suas propriedades de nome/horário. Essas perguntas não dependem de instâncias de :Aula.
+- Para listar turmas e períodos atendidos, siga :Aula :pertenceATurma e depois :pertencePeriodo. Não dependa de :cursoTADS :ofereceTurma: essa relação não está declarada na ontologia carregada.
+- Para listar disciplinas, use :ofereceDisciplina a partir dessas turmas; para carga horária, use :temCargaHoraria diretamente na disciplina.
+- Para perguntas sobre horários, dias, professores e salas efetivamente usados, siga as relações das instâncias de :Aula.
 - Só use :Aula para responder sobre alocações e horários efetivamente associados a uma disciplina, turma, professor ou sala.
 - Para detectar disciplinas em mais de uma turma ou bloco de horário, conte turmas distintas por :pertenceATurma e horários distintos por :ocorreEmHorario; não trate cada indivíduo :Aula como uma oferta distinta.
 
+### ESCOPO DA BASE ATIVA
+- A base carregada corresponde ao TADS 2026/2 e pode conter dados de várias turmas.
+- Restrinja consultas de disciplinas ofertadas, aulas, professores, salas e horários às turmas ligadas a instâncias de :Aula por :pertenceATurma.
+- Se um período não tiver instâncias de :Aula, informe que não há dados de aulas para essa turma; não use dados de outros períodos como substituto.
+
 ### CONSULTAS SOBRE PROFESSORES:
-- Para listar professores cadastrados no curso de TADS, consulte os indivíduos da classe :Professor e seus nomes em :nomeProfessor ou rdfs:label.
+- Para listar professores com aulas atribuídas, consulte :Aula, restrinja às turmas ligadas por :pertenceATurma e leia os nomes em :nomeProfessor ou rdfs:label.
 - Não presuma relações entre curso, turma, disciplina e professor quando elas não estiverem declaradas nos dados.
 
 ### DIFERENÇA ENTRE SALA E TURMA:
@@ -66,12 +71,13 @@ Use rdfs:label quando estiver disponível; caso contrário, use as propriedades 
 4. Para alocações e quadro de horários, priorize realizar os JOINs através da classe :Aula.
 
 ### EXEMPLOS FEW-SHOT:
-Pergunta: Quais disciplinas são oferecidas no 6° período?
+Pergunta: Quais disciplinas são oferecidas no 4° período?
 SPARQL:
 {ONTOLOGY_PREFIX}
 SELECT ?nomeDisciplina ?cargaHoraria
 WHERE {{
-  :turma_TADS_6Periodo :ofereceDisciplina ?disciplina .
+  :turma_TADS_4Periodo :ofereceDisciplina ?disciplina .
+  FILTER EXISTS {{ ?aula :pertenceATurma :turma_TADS_4Periodo . }}
   ?disciplina :nomeDisciplina ?nomeDisciplina .
   OPTIONAL {{ ?disciplina :temCargaHoraria ?cargaHoraria . }}
 }}

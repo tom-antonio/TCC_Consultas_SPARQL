@@ -81,7 +81,8 @@ class LLMPipeline:
             return prefixes + """
 SELECT DISTINCT ?nomeProfessor
 WHERE {
-  ?professor a :Professor .
+  ?aula :pertenceATurma ?turma ;
+        :ministradaPor ?professor .
   OPTIONAL { ?professor rdfs:label ?labelProfessor . }
   OPTIONAL { ?professor :nomeProfessor ?nomeLegadoProfessor . }
   BIND(COALESCE(?labelProfessor, ?nomeLegadoProfessor) AS ?nomeProfessor)
@@ -137,6 +138,7 @@ WHERE {{
   ?aula :temDisciplina ?disciplina ;
         :ocorreNoDia {day_instance} ;
         :ocorreEmHorario ?horario .
+  ?aula :pertenceATurma ?turma .
   OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
   OPTIONAL {{ ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }}
   BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
@@ -160,11 +162,17 @@ ORDER BY ?nomeDisciplina
             )
         ):
             workload = workload_match.group(1)
-            period_pattern = (
-                f":turma_TADS_{period_number}Periodo :ofereceDisciplina ?disciplina ."
-                if period_number
-                else ""
-            )
+            if period_number:
+                period_pattern = (
+                    f":turma_TADS_{period_number}Periodo "
+                    ":ofereceDisciplina ?disciplina .\n"
+                    "  FILTER EXISTS { "
+                    f"?aula :pertenceATurma :turma_TADS_{period_number}Periodo ."
+                    " }"
+                )
+            else:
+                period_pattern = """?turma :ofereceDisciplina ?disciplina .
+  FILTER EXISTS { ?aula :pertenceATurma ?turma . }"""
             return prefixes + f"""
 SELECT DISTINCT ?nomeDisciplina ?cargaHoraria
 WHERE {{
@@ -202,6 +210,7 @@ SELECT DISTINCT ?nomeDisciplina ?diaSemana ?horaInicio ?horaFim
 WHERE {{
   ?aula :temDisciplina ?disciplina ;
         :ocorreNoDia ?dia .
+  ?aula :pertenceATurma ?turma .
   OPTIONAL {{ ?aula :ocorreEmHorario ?horario . }}
   OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
   OPTIONAL {{ ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }}
@@ -259,6 +268,7 @@ WHERE {{
   ?turma a :Turma ;
          :pertencePeriodo ?periodo .
   {period_filter}
+  FILTER EXISTS {{ ?aula :pertenceATurma ?turma . }}
 }}
 ORDER BY ?periodo ?turma
 """
@@ -289,6 +299,10 @@ SELECT DISTINCT ?periodo
 WHERE {{
   ?periodo a :Periodo .
   {period_filter}
+  FILTER EXISTS {{
+    ?aula :pertenceATurma ?turma .
+    ?turma :pertencePeriodo ?periodo .
+  }}
 }}
 ORDER BY ?periodo
 """
@@ -305,6 +319,9 @@ ORDER BY ?periodo
 SELECT DISTINCT ?nomeDisciplina ?cargaHoraria
 WHERE {{
   :turma_TADS_{period_number}Periodo :ofereceDisciplina ?disciplina .
+  FILTER EXISTS {{
+    ?aula :pertenceATurma :turma_TADS_{period_number}Periodo .
+  }}
   OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
   OPTIONAL {{ ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }}
   BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
@@ -331,15 +348,8 @@ WHERE {{
             return prefixes + """
 SELECT DISTINCT ?nomeDisciplina
 WHERE {
-  VALUES ?turma {
-    :turma_TADS_1Periodo
-    :turma_TADS_2Periodo
-    :turma_TADS_3Periodo
-    :turma_TADS_4Periodo
-    :turma_TADS_5Periodo
-    :turma_TADS_6Periodo
-  }
   ?turma :ofereceDisciplina ?disciplina .
+  FILTER EXISTS { ?aula :pertenceATurma ?turma . }
   OPTIONAL { ?disciplina rdfs:label ?labelDisciplina . }
   OPTIONAL { ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }
   BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
@@ -364,8 +374,9 @@ ORDER BY ?nomeDisciplina
             professor_inventory = self.fuseki.execute_query(prefixes + """
 SELECT DISTINCT ?professor ?nomeProfessor
 WHERE {
-  ?professor a :Professor ;
-             :nomeProfessor ?nomeLegado .
+  ?aula :pertenceATurma ?turma ;
+        :ministradaPor ?professor .
+  ?professor :nomeProfessor ?nomeLegado .
   OPTIONAL {{ ?professor rdfs:label ?labelProfessor . }}
   BIND(COALESCE(?labelProfessor, ?nomeLegado) AS ?nomeProfessor)
 }
@@ -394,7 +405,8 @@ WHERE {
 SELECT DISTINCT ?nomeProfessor ?nomeDisciplina ?cargaHoraria
 WHERE {{
   ?aula :ministradaPor ?professor ;
-        :temDisciplina ?disciplina .
+        :temDisciplina ?disciplina ;
+        :pertenceATurma ?turma .
   OPTIONAL {{ ?professor rdfs:label ?labelProfessor . }}
   OPTIONAL {{ ?professor :nomeProfessor ?nomeLegadoProfessor . }}
   BIND(COALESCE(?labelProfessor, ?nomeLegadoProfessor) AS ?nomeProfessor)
@@ -427,6 +439,7 @@ WHERE {{
         :temDisciplina ?disciplina ;
         :ocorreNoDia ?dia ;
         :ocorreEmHorario ?horario .
+  ?aula :pertenceATurma ?turma .
   OPTIONAL {{ ?prof rdfs:label ?labelProfessor . }}
   OPTIONAL {{ ?prof :nomeProfessor ?nomeLegadoProfessor . }}
   BIND(COALESCE(?labelProfessor, ?nomeLegadoProfessor) AS ?nomeProfessor)
@@ -459,6 +472,7 @@ WHERE {
         :ministradaPor ?prof ;
         :ocorreNoDia ?dia ;
         :ocorreEmHorario ?horario .
+  ?aula :pertenceATurma ?turma .
 
   OPTIONAL {{ ?prof rdfs:label ?labelProfessor . }}
   OPTIONAL {{ ?prof :nomeProfessor ?nomeLegadoProfessor . }}
@@ -485,10 +499,10 @@ SELECT DISTINCT ?nomeDisciplina ?turma ?horario ?diaSemana ?horaInicio ?horaFim
 WHERE {
   ?aula a :Aula ;
         :temDisciplina ?disciplina .
+  ?aula :pertenceATurma ?turma .
   OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
   OPTIONAL {{ ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }}
   BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
-  OPTIONAL { ?aula :pertenceATurma ?turma . }
   OPTIONAL {
     ?aula :ocorreNoDia ?dia .
     ?dia :diaSemana ?diaSemana .
@@ -545,7 +559,8 @@ ORDER BY ?nomeSala
 SELECT DISTINCT ?nomeProfessor
 WHERE {{
   ?aula :ocorreNoDia {day_instance} ;
-        :ministradaPor ?professor .
+        :ministradaPor ?professor ;
+        :pertenceATurma ?turma .
   OPTIONAL {{ ?professor rdfs:label ?labelProfessor . }}
   OPTIONAL {{ ?professor :nomeProfessor ?nomeLegadoProfessor . }}
   BIND(COALESCE(?labelProfessor, ?nomeLegadoProfessor) AS ?nomeProfessor)
@@ -562,7 +577,8 @@ SELECT DISTINCT ?nomeDisciplina ?cargaHoraria ?horaInicio ?horaFim
 WHERE {{
   ?aula :ocorreNoDia {day_instance} ;
         :temDisciplina ?disciplina ;
-        :ocorreEmHorario ?horario .
+        :ocorreEmHorario ?horario ;
+        :pertenceATurma ?turma .
   OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
   OPTIONAL {{ ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }}
   BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
@@ -586,7 +602,8 @@ SELECT DISTINCT ?nomeDisciplina ?cargaHoraria ?horaInicio ?horaFim
 WHERE {{
   ?aula :ocorreNoDia {day_instance} ;
         :temDisciplina ?disciplina ;
-        :ocorreEmHorario ?horario .
+        :ocorreEmHorario ?horario ;
+        :pertenceATurma ?turma .
   OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
   OPTIONAL {{ ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }}
   BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
@@ -601,7 +618,8 @@ ORDER BY ?horaInicio ?nomeDisciplina
 SELECT DISTINCT ?nomeDisciplina ?cargaHoraria
 WHERE {{
   ?aula :ocorreNoDia {day_instance} ;
-        :temDisciplina ?disciplina .
+        :temDisciplina ?disciplina ;
+        :pertenceATurma ?turma .
   OPTIONAL {{ ?disciplina rdfs:label ?labelDisciplina . }}
   OPTIONAL {{ ?disciplina :nomeDisciplina ?nomeLegadoDisciplina . }}
   BIND(COALESCE(?labelDisciplina, ?nomeLegadoDisciplina) AS ?nomeDisciplina)
@@ -627,6 +645,9 @@ WHERE {{
             return prefixes + """
 SELECT DISTINCT ?diaSemana
 WHERE {
+  ?aula a :Aula ;
+        :pertenceATurma ?turma ;
+        :ocorreNoDia ?dia .
   ?dia a :Dia ;
        :diaSemana ?diaSemana .
 }
@@ -651,8 +672,10 @@ ORDER BY ?diaSemana
             return prefixes + """
 SELECT DISTINCT ?horaInicio ?horaFim
 WHERE {
-  ?horario a :Horario ;
-           :horaInicio ?horaInicio ;
+  ?aula a :Aula ;
+        :pertenceATurma ?turma ;
+        :ocorreEmHorario ?horario .
+  ?horario :horaInicio ?horaInicio ;
            :horaFim ?horaFim .
 }
 ORDER BY ?horaInicio
@@ -1481,5 +1504,5 @@ if __name__ == "__main__":
     pipeline = LLMPipeline()
     
     # Pergunta de teste para validação da Fase 3
-    pergunta_teste = "Quais disciplinas são ofertadas para a turma do 6° período?"
+    pergunta_teste = "Quais disciplinas são ofertadas para a turma do 2° período?"
     pipeline.run(pergunta_teste)

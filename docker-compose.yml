@@ -7,7 +7,6 @@ services:
       FUSEKI_DATASET_1: TADS_2026_2
     volumes:
       - fuseki-data:/fuseki
-      - ./backend/data:/staging:ro
     ports:
       - "3030:3030"
 
@@ -21,8 +20,7 @@ services:
       FUSEKI_QUERY_URL: http://fuseki:3030/TADS_2026_2
       FUSEKI_USER: admin
       FUSEKI_ADMIN_PASSWORD: ${FUSEKI_ADMIN_PASSWORD}
-    volumes:
-      - anythingllm-storage:/anythingllm-storage
+      ONTOLOGY_FILE: /app/data/Onto_TADS_2026_2_AGAIN.rdf
     depends_on:
       - fuseki
     ports:
