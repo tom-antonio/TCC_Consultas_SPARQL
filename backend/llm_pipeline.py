@@ -115,9 +115,14 @@ WHERE {
         return matches[0] if len(matches) == 1 else None
 
     def _asks_for_teacher_of_discipline(self, normalized_question: str) -> bool:
-        return "disciplina" in normalized_question and (
+        has_discipline_reference = "disciplina" in normalized_question or (
+            "quem e o professor de " in normalized_question
+            and not self._is_tads_course_question(normalized_question)
+        )
+        return has_discipline_reference and (
             "qual professor" in normalized_question
             or "que professor" in normalized_question
+            or "quem e o professor" in normalized_question
             or (
                 "quem" in normalized_question
                 and any(
@@ -131,6 +136,16 @@ WHERE {
         return "disciplina" in normalized_question and any(
             phrase in normalized_question
             for phrase in ("quais dias", "que dias", "em que dia", "quando")
+        )
+
+    def _asks_for_semester_count(self, normalized_question: str) -> bool:
+        return (
+            self._is_tads_course_question(normalized_question)
+            and "semestre" in normalized_question
+            and any(
+                term in normalized_question
+                for term in ("quantos", "quantas", "quantidade")
+            )
         )
 
     def _contains_identifier(self, identifier: str, normalized_question: str) -> bool:
@@ -154,6 +169,14 @@ WHERE {
                         PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
                         PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
                         """
+
+        if self._asks_for_semester_count(normalized):
+            return prefixes + """
+SELECT (COUNT(DISTINCT ?periodo) AS ?qtdSemestres)
+WHERE {
+  ?periodo a :Periodo .
+}
+"""
 
         if self._asks_for_teacher_of_discipline(normalized):
             discipline = self._find_matching_discipline(normalized, prefixes)
@@ -874,6 +897,19 @@ ORDER BY ?nomeSala
         Etapa 3: Recebe os dados brutos obtidos no Fuseki e solicita à LLM a resposta final amigável.
         """
         normalized = self._normalize_question(user_question)
+
+        if self._asks_for_semester_count(normalized):
+            count = next(
+                (
+                    item.get("qtdSemestres")
+                    for item in raw_data
+                    if item.get("qtdSemestres") is not None
+                ),
+                None,
+            )
+            if count is None:
+                return "Não foi possível determinar a quantidade de semestres do curso de TADS."
+            return f"O curso de TADS possui {count} semestres."
 
         if self._asks_for_teacher_of_discipline(normalized):
             professor_names = list(dict.fromkeys(

@@ -43,6 +43,19 @@ class PeriodScopeTests(unittest.TestCase):
         self.assertIn(":turma_TADS_4Periodo :ofereceDisciplina", query)
         self.assertIn("?aula :pertenceATurma :turma_TADS_4Periodo", query)
 
+    def test_semester_count_includes_periods_without_aula_instances(self):
+        question = "Quantos semestres o curso de TADS possui?"
+        query = self.pipeline._build_deterministic_query(question)
+
+        answer = self.pipeline.generate_natural_response(
+            question,
+            [{"qtdSemestres": "6"}],
+        )
+
+        self.assertIn("COUNT(DISTINCT ?periodo) AS ?qtdSemestres", query)
+        self.assertNotIn("FILTER EXISTS", query)
+        self.assertEqual(answer, "O curso de TADS possui 6 semestres.")
+
     def test_schedule_query_joins_the_turma_from_each_lesson(self):
         query = self.pipeline._build_deterministic_query(
             "Quais disciplinas têm aula na segunda-feira às 19h?"
@@ -63,6 +76,56 @@ class PeriodScopeTests(unittest.TestCase):
         self.assertIn("VALUES ?disciplina { <http://example.test#disRede> }", query)
         self.assertIn(":ministradaPor ?professor", query)
         self.assertIn("?nomeProfessor", query)
+
+    def test_who_is_teacher_question_resolves_discipline_not_professor_name(self):
+        question = "Quem é o professor da disciplina de Banco de Dados I?"
+        self.set_discipline(
+            "http://example.test#disBancoI",
+            "Banco de Dados I",
+        )
+
+        query = self.pipeline._build_deterministic_query(question)
+        response = self.pipeline.generate_natural_response(
+            question,
+            [
+                {
+                    "nomeDisciplina": "Banco de Dados I",
+                    "nomeProfessor": "Sérgio Henrique de Almeida",
+                }
+            ],
+        )
+
+        self.assertIn("VALUES ?disciplina { <http://example.test#disBancoI> }", query)
+        self.assertIn("Sérgio Henrique de Almeida", response)
+        self.assertIn("Banco de Dados I", response)
+
+    def test_teacher_question_without_discipline_word_resolves_tcc_ii(self):
+        question = "Quem é o professor de TCC II?"
+        self.set_disciplines(
+            (
+                "http://example.test#disTCCI",
+                "Trabalho de Conclusão de Curso I",
+            ),
+            (
+                "http://example.test#disTCCII",
+                "Trabalho de Conclusão de Curso II",
+            ),
+        )
+
+        query = self.pipeline._build_deterministic_query(question)
+        response = self.pipeline.generate_natural_response(
+            question,
+            [
+                {
+                    "nomeDisciplina": "Trabalho de Conclusão de Curso II",
+                    "nomeProfessor": "Sérgio Henrique de Almeida",
+                }
+            ],
+        )
+
+        self.assertIn("VALUES ?disciplina { <http://example.test#disTCCII> }", query)
+        self.assertIn("Sérgio Henrique de Almeida", response)
+        self.assertIn("Trabalho de Conclusão de Curso II", response)
 
     def test_discipline_alias_resolves_days_from_aula_instances(self):
         self.set_disciplines(
