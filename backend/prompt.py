@@ -70,7 +70,7 @@ Use rdfs:label quando estiver disponível; caso contrário, use as propriedades 
 3. Para buscas de disciplinas por nome, use FILTER(REGEX(?nomeDisciplina, "termo", "i")).
 4. Para alocações e quadro de horários, priorize realizar os JOINs através da classe :Aula.
 
-### EXEMPLOS FEW-SHOT:
+### EXEMPLOS ONE-SHOT:
 Pergunta: Quais disciplinas são oferecidas no 4° período?
 SPARQL:
 {ONTOLOGY_PREFIX}
