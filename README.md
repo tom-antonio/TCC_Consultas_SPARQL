@@ -1,6 +1,6 @@
-# Consultas SPARQL para TADS
+# OntoTADS
 
-Este projeto oferece uma interface conversacional para consultar informações acadêmicas do curso de TADS armazenadas em uma ontologia RDF/OWL. A aplicação é composta por três serviços, executados em containers Docker:
+O OntoTADS oferece uma interface conversacional para consultar informações acadêmicas do curso de TADS armazenadas em uma ontologia RDF/OWL. A aplicação é composta por três serviços, executados em containers Docker:
 
 - **AnythingLLM:** interface de chat. Está configurado para encaminhar as mensagens ao back-end usando uma API compatível com OpenAI.
 - **Back-end Python:** aplicação FastAPI que recebe as perguntas e coordena a geração, execução e apresentação das consultas.
