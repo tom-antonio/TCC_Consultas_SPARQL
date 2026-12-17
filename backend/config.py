@@ -4,8 +4,19 @@ from dotenv import load_dotenv
 # Carrega variáveis de ambiente de um arquivo .env (se existir)
 load_dotenv()
 
-# URL do endpoint SPARQL do Fuseki (dataset 'TADS_2026_2')
-FUSEKI_QUERY_URL = os.getenv("FUSEKI_QUERY_URL", "http://localhost:3030/TADS_2026_2")
+# URLs do dataset e do endpoint somente de consulta do Fuseki.
+FUSEKI_DATASET_URL = os.getenv(
+    "FUSEKI_DATASET_URL",
+    "http://localhost:3030/TADS_2026_2",
+)
+FUSEKI_QUERY_URL = os.getenv(
+    "FUSEKI_QUERY_URL",
+    f"{FUSEKI_DATASET_URL.rstrip('/')}/query",
+).rstrip("/")
+if not FUSEKI_QUERY_URL.endswith("/query"):
+    raise RuntimeError(
+        "FUSEKI_QUERY_URL deve apontar para o endpoint /query do Fuseki."
+    )
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 FUSEKI_USER = os.getenv("FUSEKI_USER", "admin")
 FUSEKI_ADMIN_PASSWORD = os.getenv("FUSEKI_ADMIN_PASSWORD")
@@ -14,7 +25,7 @@ ONTOLOGY_FILE = os.getenv(
     os.path.join(
         os.path.dirname(__file__),
         "data",
-        "Onto_TADS_2026_2_AGAIN.rdf",
+        "Onto_Label_TADS.rdf",
     ),
 )
 

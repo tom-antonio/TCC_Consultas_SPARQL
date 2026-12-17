@@ -13,13 +13,20 @@ Este projeto oferece uma interface conversacional para consultar informações a
 3. O backend envia a consulta ao Fuseki e organiza os dados retornados.
 4. Os resultados são transformados em uma resposta em linguagem natural e enviados de volta à interface.
 
-Ao iniciar, o backend carrega no Fuseki o arquivo RDF configurado. No Docker Compose, o caminho definido é `backend/data/Onto_TADS_2026_2_AGAIN.rdf`.
+Ao iniciar, o backend carrega no Fuseki o arquivo RDF configurado. No Docker Compose, o caminho definido é `backend/data/Onto_Label_TADS.rdf`.
+As consultas usam o endpoint `/query`, sem credenciais administrativas, e aceitam apenas SPARQL `SELECT` ou `ASK`. A senha de administrador do Fuseki continua sendo usada pelo backend somente para carregar a ontologia na inicialização.
+
+## Acesso em produção
+
+A interface publicada está disponível em [https://tadsjatai.tech](https://tadsjatai.tech).
+
+O arquivo [deploy/nginx/tadsjatai.tech.conf.example](deploy/nginx/tadsjatai.tech.conf.example) reproduz o bloco Nginx informado para encaminhar `/` ao AnythingLLM na porta `3001` e `/sparql-api/` ao backend na porta `8000`. Ele pressupõe que o Nginx e os containers estejam no mesmo servidor. O bloco fornecido escuta na porta `80` e não configura TLS; como o endereço público usa HTTPS, a terminação TLS deve estar configurada em outro bloco ou em um proxy externo. Não inclua chaves privadas, tokens ou arquivos `.env` no repositório.
 
 ## Como executar
 
 ### Pré-requisitos
 
-- Docker com Docker Compose;
+- Docker Desktop em execução, com Docker Compose habilitado;
 - chave de API da Groq.
 
 ### Inicialização

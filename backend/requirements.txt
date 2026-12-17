@@ -1,5 +1,7 @@
 fastapi
 groq
 python-dotenv
+pyparsing
+rdflib
 SPARQLWrapper
 uvicorn[standard]

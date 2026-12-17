@@ -9,7 +9,7 @@ from fastapi.responses import PlainTextResponse, StreamingResponse
 
 from config import (
     FUSEKI_ADMIN_PASSWORD,
-    FUSEKI_QUERY_URL,
+    FUSEKI_DATASET_URL,
     FUSEKI_USER,
     ONTOLOGY_FILE,
 )
@@ -37,7 +37,7 @@ query_pipeline = LLMPipeline()
 def initialize_ontology() -> None:
     load_ontology(
         ontology_path=ONTOLOGY_FILE,
-        dataset_url=FUSEKI_QUERY_URL,
+        dataset_url=FUSEKI_DATASET_URL,
         username=FUSEKI_USER,
         password=FUSEKI_ADMIN_PASSWORD,
     )

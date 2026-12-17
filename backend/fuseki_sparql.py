@@ -1,31 +1,63 @@
 import json
-from SPARQLWrapper import SPARQLWrapper, JSON, POST, GET
-from config import FUSEKI_ADMIN_PASSWORD, FUSEKI_USER
+from pyparsing import ParseBaseException
+from rdflib.plugins.sparql.parser import parseQuery
+from SPARQLWrapper import SPARQLWrapper, JSON, GET
+
+
+def validate_sparql_query(query: str) -> None:
+    if not query.strip():
+        raise ValueError("A consulta SPARQL gerada está vazia.")
+
+    try:
+        parsed_query = parseQuery(query)
+    except ParseBaseException as error:
+        raise ValueError(
+            "A consulta SPARQL gerada possui sintaxe inválida."
+        ) from error
+
+    if parsed_query[1].name not in ("SelectQuery", "AskQuery"):
+        raise ValueError("Somente consultas SPARQL SELECT ou ASK podem ser executadas.")
 
 class FusekiSparql:
-    def __init__(self, endpoint_url: str = "http://localhost:3030/TADS_2026_2"):
+    def __init__(
+        self,
+        endpoint_url: str = "http://localhost:3030/TADS_2026_2/query",
+    ):
         """
         Inicializa a conexão com o endpoint SPARQL do Apache Jena Fuseki.
         O endpoint pode ser substituído pela variável FUSEKI_QUERY_URL.
         """
         self.endpoint_url = endpoint_url
         self.sparql = SPARQLWrapper(endpoint_url)
-        if FUSEKI_ADMIN_PASSWORD:
-            self.sparql.setCredentials(FUSEKI_USER, FUSEKI_ADMIN_PASSWORD)
 
     def execute_query(self, query: str) -> dict:
         """
-        Executa uma consulta SPARQL (SELECT) no Fuseki e devolve o resultado em dicionário Python/JSON.
+        Executa uma consulta SPARQL somente de leitura no Fuseki.
         """
         try:
+            validate_sparql_query(query)
             self.sparql.setQuery(query)
             self.sparql.setReturnFormat(JSON)
             self.sparql.setMethod(GET)
             
             results = self.sparql.query().convert()
+            if "results" in results and "bindings" in results["results"]:
+                data = results["results"]["bindings"]
+            elif isinstance(results.get("boolean"), bool):
+                data = [
+                    {
+                        "boolean": {
+                            "type": "literal",
+                            "value": str(results["boolean"]).lower(),
+                        }
+                    }
+                ]
+            else:
+                raise ValueError("O Fuseki retornou um formato SPARQL inesperado.")
+
             return {
                 "success": True,
-                "data": results["results"]["bindings"],
+                "data": data,
                 "error": None
             }
         except Exception as e:

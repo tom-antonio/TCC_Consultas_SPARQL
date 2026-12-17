@@ -8,7 +8,7 @@ services:
     volumes:
       - fuseki-data:/fuseki
     ports:
-      - "3030:3030"
+      - "127.0.0.1:3030:3030"
 
   backend:
     restart: unless-stopped
@@ -17,10 +17,11 @@ services:
     environment:
       GROQ_API_KEY: ${GROQ_API_KEY}
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
-      FUSEKI_QUERY_URL: http://fuseki:3030/TADS_2026_2
+      FUSEKI_DATASET_URL: http://fuseki:3030/TADS_2026_2
+      FUSEKI_QUERY_URL: http://fuseki:3030/TADS_2026_2/query
       FUSEKI_USER: admin
       FUSEKI_ADMIN_PASSWORD: ${FUSEKI_ADMIN_PASSWORD}
-      ONTOLOGY_FILE: /app/data/Onto_TADS_2026_2_AGAIN.rdf
+      ONTOLOGY_FILE: /app/data/Onto_Label_TADS.rdf
     depends_on:
       - fuseki
     ports:

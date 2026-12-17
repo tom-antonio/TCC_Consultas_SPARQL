@@ -3,7 +3,7 @@ import re
 import unicodedata
 from groq import Groq
 from config import GROQ_API_KEY, FUSEKI_QUERY_URL, GROQ_MODEL
-from fuseki_sparql import FusekiSparql
+from fuseki_sparql import FusekiSparql, validate_sparql_query
 from prompt import build_sparql_prompt, build_response_prompt
 
 class LLMPipeline:
@@ -1603,6 +1603,13 @@ ORDER BY ?nomeSala
             
             if verbose:
                 print(f"\n[2] Consulta SPARQL Gerada:\n{sparql_query}")
+
+            try:
+                validate_sparql_query(sparql_query)
+            except ValueError as error:
+                result_log["error"] = str(error)
+                result_log["final_answer"] = str(error)
+                return result_log
 
             # 2. Execução na Triplestore Fuseki
             if verbose:
